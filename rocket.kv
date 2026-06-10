@@ -1,0 +1,788 @@
+#:import Window kivy.core.window.Window
+#:import os os
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  ROCKET MUSIC PLAYER — rocket.kv
+#  Color palette:
+#    BG0  #0D0D0D  [0.051, 0.051, 0.051]
+#    BG1  #151515  [0.082, 0.082, 0.082]
+#    BG2  #1E1E1E  [0.118, 0.118, 0.118]
+#    BG3  #242424  [0.141, 0.141, 0.141]
+#    ACC  #8B5CF6  [0.545, 0.361, 0.965]
+#    TXT  #FFFFFF  [1, 1, 1]
+#    SUB  #B3B3B3  [0.702, 0.702, 0.702]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ─── Shared rule: glass-style card ───────────────────────────────────────────
+<GlassCard@MDCard>:
+    md_bg_color: [0.118, 0.118, 0.118, 1]
+    radius: [12]
+    elevation: 0
+    padding: "14dp"
+    ripple_behavior: True
+
+
+# ─── Section header label ─────────────────────────────────────────────────────
+<SectionLabel@MDLabel>:
+    font_style: "H6"
+    bold: True
+    theme_text_color: "Custom"
+    text_color: [1, 1, 1, 1]
+    size_hint_y: None
+    height: "32dp"
+
+
+# ─── Muted / secondary label ─────────────────────────────────────────────────
+<SubLabel@MDLabel>:
+    font_style: "Caption"
+    theme_text_color: "Custom"
+    text_color: [0.702, 0.702, 0.702, 1]
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  ROOT
+# ═══════════════════════════════════════════════════════════════════════════════
+<RocketRoot>:
+    orientation: 'vertical'
+    md_bg_color: [0.051, 0.051, 0.051, 1]
+
+    MDScreenManager:
+        id: screen_manager
+        size_hint_y: 1
+
+        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        #  SCREEN: HOME
+        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        MDScreen:
+            name: 'home'
+
+            MDBoxLayout:
+                orientation: 'vertical'
+
+                canvas.before:
+                    Color:
+                        rgba: [0.051, 0.051, 0.051, 1]
+                    Rectangle:
+                        pos: self.pos
+                        size: self.size
+                    # Subtle top-right accent glow
+                    Color:
+                        rgba: [0.545, 0.361, 0.965, 0.045]
+                    Ellipse:
+                        pos: (self.width - 160, self.height - 160)
+                        size: (280, 280)
+
+                # ── Top bar ──────────────────────────────────────────────────
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "60dp"
+                    padding: ["20dp", "0dp", "8dp", "0dp"]
+                    spacing: "8dp"
+                    md_bg_color: [0.051, 0.051, 0.051, 1]
+
+                    canvas.after:
+                        Color:
+                            rgba: [0.118, 0.118, 0.118, 1]
+                        Rectangle:
+                            pos: self.x, self.y
+                            size: self.width, 1
+
+                    MDIcon:
+                        icon: "rocket-launch"
+                        font_size: "22sp"
+                        theme_text_color: "Custom"
+                        text_color: [0.545, 0.361, 0.965, 1]
+                        size_hint: (None, None)
+                        size: ("26dp", "26dp")
+                        pos_hint: {"center_y": 0.5}
+
+                    MDLabel:
+                        text: "ROCKET"
+                        font_style: "H6"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: [1, 1, 1, 1]
+                        size_hint: (None, None)
+                        size: ("88dp", "60dp")
+                        valign: "middle"
+
+                    MDLabel:
+                        size_hint_x: 1
+
+                    MDIconButton:
+                        icon: "magnify"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.702, 0.702, 0.702, 1]
+                        on_release:
+                            screen_manager.transition.direction = 'left'
+                            screen_manager.current = 'library'
+
+                    MDIconButton:
+                        icon: "music-box-multiple"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.702, 0.702, 0.702, 1]
+                        on_release:
+                            screen_manager.transition.direction = 'left'
+                            screen_manager.current = 'library'
+
+                # ── Scrollable content ───────────────────────────────────────
+                ScrollView:
+                    do_scroll_x: False
+                    bar_width: 0
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        adaptive_height: True
+                        padding: ["20dp", "22dp", "20dp", "20dp"]
+                        spacing: "28dp"
+
+                        # ── Greeting ─────────────────────────────────────────
+                        MDBoxLayout:
+                            orientation: 'vertical'
+                            adaptive_height: True
+                            spacing: "5dp"
+
+                            MDLabel:
+                                text: app.greeting_text
+                                font_style: "H5"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: [1, 1, 1, 1]
+                                size_hint_y: None
+                                height: "44dp"
+
+                            MDLabel:
+                                text: "Ready for launch?"
+                                font_style: "Body2"
+                                theme_text_color: "Custom"
+                                text_color: [0.702, 0.702, 0.702, 1]
+                                size_hint_y: None
+                                height: "24dp"
+
+                        # ── Now Playing quick-card ────────────────────────────
+                        GlassCard:
+                            size_hint_y: None
+                            height: "72dp"
+                            orientation: 'horizontal'
+                            spacing: "14dp"
+                            padding: ["14dp", "12dp", "14dp", "12dp"]
+                            on_release:
+                                screen_manager.transition.direction = 'up'
+                                screen_manager.current = 'player'
+
+                            # Song icon
+                            MDBoxLayout:
+                                md_bg_color: [0.118, 0.082, 0.196, 1]
+                                radius: [9]
+                                size_hint: (None, None)
+                                size: ("46dp", "46dp")
+                                pos_hint: {"center_y": 0.5}
+                                clip_children: True
+
+                                MDIcon:
+                                    icon: "music-circle"
+                                    font_size: "22sp"
+                                    theme_text_color: "Custom"
+                                    text_color: [0.545, 0.361, 0.965, 0.8]
+                                    halign: "center"
+                                    valign: "middle"
+
+                            # Track info
+                            MDBoxLayout:
+                                orientation: 'vertical'
+                                pos_hint: {"center_y": 0.5}
+                                spacing: "3dp"
+                                size_hint_x: 1
+
+                                MDLabel:
+                                    text: app.current_title
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: [1, 1, 1, 1]
+                                    font_style: "Body1"
+                                    shorten: True
+                                    shorten_from: 'right'
+                                    size_hint_y: None
+                                    height: "24dp"
+
+                                MDLabel:
+                                    text: app.current_artist
+                                    font_style: "Caption"
+                                    theme_text_color: "Custom"
+                                    text_color: [0.702, 0.702, 0.702, 1]
+                                    shorten: True
+                                    shorten_from: 'right'
+                                    size_hint_y: None
+                                    height: "18dp"
+
+                            MDIconButton:
+                                icon: "pause-circle" if app.is_playing else "play-circle"
+                                icon_size: "30sp"
+                                theme_icon_color: "Custom"
+                                icon_color: [0.545, 0.361, 0.965, 1]
+                                size_hint: (None, None)
+                                size: ("44dp", "44dp")
+                                pos_hint: {"center_y": 0.5}
+                                on_release: app.toggle_playback()
+
+                        # ── Jump Back In ──────────────────────────────────────
+                        MDBoxLayout:
+                            orientation: 'vertical'
+                            adaptive_height: True
+                            spacing: "12dp"
+
+                            SectionLabel:
+                                text: "Jump Back In"
+
+                            GlassCard:
+                                size_hint_y: None
+                                height: "72dp"
+                                orientation: 'horizontal'
+                                spacing: "16dp"
+                                padding: ["14dp", "12dp", "14dp", "12dp"]
+                                on_release:
+                                    screen_manager.transition.direction = 'left'
+                                    screen_manager.current = 'library'
+
+                                MDBoxLayout:
+                                    md_bg_color: [0.082, 0.082, 0.082, 1]
+                                    radius: [9]
+                                    size_hint: (None, None)
+                                    size: ("46dp", "46dp")
+                                    pos_hint: {"center_y": 0.5}
+
+                                    MDIcon:
+                                        icon: "folder-music"
+                                        font_size: "22sp"
+                                        theme_text_color: "Custom"
+                                        text_color: [0.545, 0.361, 0.965, 1]
+                                        halign: "center"
+                                        valign: "middle"
+
+                                MDBoxLayout:
+                                    orientation: 'vertical'
+                                    pos_hint: {"center_y": 0.5}
+                                    spacing: "3dp"
+
+                                    MDLabel:
+                                        text: "Local Audio Vault"
+                                        bold: True
+                                        theme_text_color: "Custom"
+                                        text_color: [1, 1, 1, 1]
+                                        font_style: "Body1"
+                                        size_hint_y: None
+                                        height: "24dp"
+
+                                    MDLabel:
+                                        text: "Browse & stream local files"
+                                        font_style: "Caption"
+                                        theme_text_color: "Custom"
+                                        text_color: [0.702, 0.702, 0.702, 1]
+                                        size_hint_y: None
+                                        height: "18dp"
+
+                                MDIcon:
+                                    icon: "chevron-right"
+                                    theme_text_color: "Custom"
+                                    text_color: [0.545, 0.361, 0.965, 1]
+                                    size_hint: (None, None)
+                                    size: ("24dp", "24dp")
+                                    pos_hint: {"center_y": 0.5}
+
+                        # ── Favourites ────────────────────────────────────────
+                        MDBoxLayout:
+                            orientation: 'vertical'
+                            adaptive_height: True
+                            spacing: "12dp"
+
+                            SectionLabel:
+                                text: "Favourites"
+
+                            GlassCard:
+                                size_hint_y: None
+                                height: "58dp"
+                                orientation: 'horizontal'
+                                spacing: "14dp"
+                                padding: ["14dp", "12dp", "14dp", "12dp"]
+
+                                MDIcon:
+                                    icon: "heart"
+                                    theme_text_color: "Custom"
+                                    text_color: [0.545, 0.361, 0.965, 1]
+                                    font_size: "22sp"
+                                    size_hint: (None, None)
+                                    size: ("26dp", "26dp")
+                                    pos_hint: {"center_y": 0.5}
+
+                                MDLabel:
+                                    text: "Tap ♡ on any track to save it here."
+                                    font_style: "Body2"
+                                    theme_text_color: "Custom"
+                                    text_color: [0.702, 0.702, 0.702, 1]
+                                    pos_hint: {"center_y": 0.5}
+
+                        # Spacer so mini-player doesn't cover last card
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: "16dp"
+
+
+        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        #  SCREEN: LIBRARY
+        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        MDScreen:
+            name: 'library'
+
+            MDBoxLayout:
+                orientation: 'vertical'
+
+                canvas.before:
+                    Color:
+                        rgba: [0.051, 0.051, 0.051, 1]
+                    Rectangle:
+                        pos: self.pos
+                        size: self.size
+
+                # ── Header ───────────────────────────────────────────────────
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "60dp"
+                    padding: ["4dp", "0dp", "12dp", "0dp"]
+                    spacing: "4dp"
+                    md_bg_color: [0.051, 0.051, 0.051, 1]
+
+                    canvas.after:
+                        Color:
+                            rgba: [0.118, 0.118, 0.118, 1]
+                        Rectangle:
+                            pos: self.x, self.y
+                            size: self.width, 1
+
+                    MDIconButton:
+                        icon: "chevron-left"
+                        theme_icon_color: "Custom"
+                        icon_color: [1, 1, 1, 1]
+                        on_release:
+                            screen_manager.transition.direction = 'right'
+                            screen_manager.current = 'home'
+
+                    MDLabel:
+                        text: "Library"
+                        font_style: "H6"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: [1, 1, 1, 1]
+                        size_hint_y: None
+                        height: "60dp"
+                        valign: "middle"
+
+                    MDLabel:
+                        size_hint_x: 1
+
+                    MDIconButton:
+                        icon: "shuffle-variant"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.545, 0.361, 0.965, 1] if app.shuffle_state else [0.702, 0.702, 0.702, 1]
+                        on_release: app.shuffle_state = not app.shuffle_state
+
+                # ── Search bar ───────────────────────────────────────────────
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "56dp"
+                    padding: ["16dp", "8dp", "16dp", "0dp"]
+
+                    MDTextField:
+                        id: search_field
+                        hint_text: "Search tracks…"
+                        mode: "round"
+                        icon_left: "magnify"
+                        fill_color_normal: [0.082, 0.082, 0.082, 1]
+                        fill_color_focus: [0.118, 0.118, 0.118, 1]
+                        text_color_normal: [1, 1, 1, 1]
+                        text_color_focus: [1, 1, 1, 1]
+                        hint_text_color_normal: [0.702, 0.702, 0.702, 1]
+                        line_color_normal: [0, 0, 0, 0]
+                        line_color_focus: [0.545, 0.361, 0.965, 1]
+                        on_text: app.filter_library(self.text)
+
+                # ── Track list ───────────────────────────────────────────────
+                ScrollView:
+                    do_scroll_x: False
+                    bar_width: 0
+
+                    MDBoxLayout:
+                        id: library_container
+                        orientation: 'vertical'
+                        adaptive_height: True
+                        spacing: "6dp"
+                        padding: ["16dp", "12dp", "16dp", "20dp"]
+
+
+        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        #  SCREEN: PLAYER
+        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        MDScreen:
+            name: 'player'
+
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: ["24dp", "10dp", "24dp", "20dp"]
+                spacing: "0dp"
+
+                canvas.before:
+                    Color:
+                        rgba: [0.051, 0.051, 0.051, 1]
+                    Rectangle:
+                        pos: self.pos
+                        size: self.size
+                    # Subtle top-left glow
+                    Color:
+                        rgba: [0.545, 0.361, 0.965, 0.055]
+                    Ellipse:
+                        pos: (-60, self.height - 200)
+                        size: (300, 300)
+
+                # ── Top bar ───────────────────────────────────────────────────
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "44dp"
+
+                    MDIconButton:
+                        icon: "chevron-down"
+                        theme_icon_color: "Custom"
+                        icon_color: [1, 1, 1, 1]
+                        on_release:
+                            screen_manager.transition.direction = 'down'
+                            screen_manager.current = 'home'
+
+                    MDLabel:
+                        text: "NOW PLAYING"
+                        font_style: "Overline"
+                        bold: True
+                        halign: 'center'
+                        valign: 'middle'
+                        theme_text_color: "Custom"
+                        text_color: [0.702, 0.702, 0.702, 1]
+
+                    MDIconButton:
+                        icon: "dots-vertical"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.702, 0.702, 0.702, 1]
+
+                # ── Album art — large, squared, no clipping artefacts ─────────
+                # Uses a fixed AnchorLayout so the art stays centred and
+                # never overflows, regardless of screen density.
+                MDAnchorLayout:
+                    anchor_x: 'center'
+                    anchor_y: 'center'
+                    size_hint_y: None
+                    height: "260dp"
+
+                    MDBoxLayout:
+                        id: album_art_container
+                        md_bg_color: [0.082, 0.082, 0.082, 1]
+                        radius: [16]
+                        size_hint: (None, None)
+                        size: ("248dp", "248dp")
+                        clip_children: True
+
+                        # Default icon — replaced at runtime by FitImage
+                        # when art is available (see main.py update_album_art)
+                        MDIcon:
+                            icon: "music-circle"
+                            font_size: "80sp"
+                            theme_text_color: "Custom"
+                            text_color: [0.545, 0.361, 0.965, 0.45]
+                            halign: "center"
+                            valign: "middle"
+                            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+                # ── Song info ─────────────────────────────────────────────────
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "72dp"
+                    spacing: "8dp"
+                    padding: ["0dp", "12dp", "0dp", "0dp"]
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        size_hint_x: 1
+                        spacing: "4dp"
+                        pos_hint: {"center_y": 0.5}
+
+                        MDLabel:
+                            id: player_title_label
+                            text: app.current_title
+                            font_style: "H5"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: [1, 1, 1, 1]
+                            size_hint_y: None
+                            height: "34dp"
+                            shorten: True
+                            shorten_from: 'right'
+                            text_size: self.width, None
+                            halign: "left"
+                            valign: "middle"
+
+                        MDLabel:
+                            id: player_artist_label
+                            text: app.current_artist
+                            font_style: "Subtitle1"
+                            theme_text_color: "Custom"
+                            text_color: [0.702, 0.702, 0.702, 1]
+                            size_hint_y: None
+                            height: "24dp"
+                            shorten: True
+                            shorten_from: 'right'
+                            text_size: self.width, None
+                            halign: "left"
+                            valign: "middle"
+
+                    MDIconButton:
+                        icon: "heart" if app.is_favorite else "heart-outline"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.545, 0.361, 0.965, 1] if app.is_favorite else [0.702, 0.702, 0.702, 1]
+                        size_hint: (None, None)
+                        size: ("42dp", "42dp")
+                        pos_hint: {"center_y": 0.5}
+                        on_release: app.is_favorite = not app.is_favorite
+
+                # ── Seek slider ───────────────────────────────────────────────
+                # ----------------------------------------------------------------
+                # SEEK FIX:
+                #   on_touch_down  → calls app.on_slider_grab()
+                #     Sets _slider_dragging=True → tick stops writing
+                #     track_progress_raw → slider no longer fights user's drag
+                #
+                #   on_touch_up    → calls app.on_slider_release(self.value)
+                #     Sets _slider_dragging=False first, then calls seek_track()
+                #     seek_track() calls active_sound.seek(safe_value) and
+                #     immediately writes track_progress_raw = safe_value so the
+                #     slider snaps to the correct position before the next tick.
+                # ----------------------------------------------------------------
+                MDBoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: "52dp"
+                    spacing: "2dp"
+                    padding: ["0dp", "8dp", "0dp", "0dp"]
+
+                    MDSlider:
+                        id: player_slider
+                        min: 0
+                        max: app.track_duration_raw if app.track_duration_raw > 0 else 1
+                        value: app.track_progress_raw
+                        color: [0.545, 0.361, 0.965, 1]
+                        hint: False
+                        size_hint_y: None
+                        height: "22dp"
+                        on_touch_down:
+                            if self.collide_point(*args[1].pos): app.on_slider_grab()
+                        on_touch_up:
+                            if self.collide_point(*args[1].pos): app.on_slider_release(self.value)
+
+                    MDBoxLayout:
+                        size_hint_y: None
+                        height: "20dp"
+                        padding: ["4dp", 0, "4dp", 0]
+
+                        MDLabel:
+                            text: app.current_time_str
+                            font_style: "Caption"
+                            theme_text_color: "Custom"
+                            text_color: [0.702, 0.702, 0.702, 1]
+                            halign: "left"
+
+                        MDLabel:
+                            text: app.track_duration_str
+                            font_style: "Caption"
+                            theme_text_color: "Custom"
+                            text_color: [0.702, 0.702, 0.702, 1]
+                            halign: "right"
+
+                # ── Playback controls ─────────────────────────────────────────
+                MDBoxLayout:
+                    orientation: 'horizontal'
+                    size_hint_y: None
+                    height: "84dp"
+                    spacing: "4dp"
+                    padding: ["0dp", "8dp", "0dp", "0dp"]
+
+                    MDIconButton:
+                        icon: "shuffle"
+                        icon_size: "22sp"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.545, 0.361, 0.965, 1] if app.shuffle_state else [0.702, 0.702, 0.702, 1]
+                        pos_hint: {"center_y": 0.5}
+                        on_release: app.shuffle_state = not app.shuffle_state
+
+                    MDIconButton:
+                        icon: "skip-previous"
+                        icon_size: "34sp"
+                        theme_icon_color: "Custom"
+                        icon_color: [1, 1, 1, 1]
+                        pos_hint: {"center_y": 0.5}
+                        on_release: app.play_adjacent(-1)
+
+                    # Central play/pause — prominent accent circle
+                    MDIconButton:
+                        icon: "pause" if app.is_playing else "play"
+                        icon_size: "36sp"
+                        md_bg_color: [0.545, 0.361, 0.965, 1]
+                        theme_icon_color: "Custom"
+                        icon_color: [1, 1, 1, 1]
+                        size_hint: (None, None)
+                        size: ("68dp", "68dp")
+                        pos_hint: {"center_y": 0.5}
+                        on_release: app.toggle_playback()
+
+                    MDIconButton:
+                        icon: "skip-next"
+                        icon_size: "34sp"
+                        theme_icon_color: "Custom"
+                        icon_color: [1, 1, 1, 1]
+                        pos_hint: {"center_y": 0.5}
+                        on_release: app.play_adjacent(1)
+
+                    MDIconButton:
+                        icon: "repeat-once" if app.repeat_state else "repeat"
+                        icon_size: "22sp"
+                        theme_icon_color: "Custom"
+                        icon_color: [0.545, 0.361, 0.965, 1] if app.repeat_state else [0.702, 0.702, 0.702, 1]
+                        pos_hint: {"center_y": 0.5}
+                        on_release: app.repeat_state = not app.repeat_state
+
+                # ── Volume ────────────────────────────────────────────────────
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "36dp"
+                    spacing: "12dp"
+                    padding: ["4dp", "8dp", "4dp", "0dp"]
+
+                    MDIcon:
+                        icon: "volume-low"
+                        theme_text_color: "Custom"
+                        text_color: [0.702, 0.702, 0.702, 1]
+                        font_size: "17sp"
+                        size_hint: (None, None)
+                        size: ("20dp", "20dp")
+                        pos_hint: {"center_y": 0.5}
+
+                    MDSlider:
+                        id: volume_slider
+                        min: 0
+                        max: 1
+                        value: app.volume_level
+                        color: [0.545, 0.361, 0.965, 1]
+                        hint: False
+                        size_hint_y: None
+                        height: "14dp"
+                        pos_hint: {"center_y": 0.5}
+                        on_value: app.set_volume(self.value)
+
+                    MDIcon:
+                        icon: "volume-high"
+                        theme_text_color: "Custom"
+                        text_color: [0.702, 0.702, 0.702, 1]
+                        font_size: "17sp"
+                        size_hint: (None, None)
+                        size: ("20dp", "20dp")
+                        pos_hint: {"center_y": 0.5}
+
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    #  MINI-PLAYER BAR  (hidden while player screen is open)
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    MiniPlayerBar:
+        size_hint: (1, None)
+        height: "68dp" if screen_manager.current != 'player' else "0dp"
+        opacity: 1 if screen_manager.current != 'player' else 0
+        disabled: screen_manager.current == 'player'
+        md_bg_color: [0.082, 0.082, 0.082, 1]
+        radius: [0, 0, 0, 0]
+        elevation: 6
+        padding: ["16dp", "8dp", "16dp", "8dp"]
+        spacing: "14dp"
+        on_release:
+            screen_manager.transition.direction = 'up'
+            screen_manager.current = 'player'
+
+        # Progress line at top of bar
+        canvas.before:
+            Color:
+                rgba: [0.141, 0.141, 0.141, 1]
+            Rectangle:
+                pos: (self.x, self.top - 1)
+                size: (self.width, 1)
+            Color:
+                rgba: [0.545, 0.361, 0.965, 0.9]
+            Rectangle:
+                pos: (self.x, self.top - 2)
+                size: (self.width * (app.track_progress_raw / app.track_duration_raw if app.track_duration_raw > 0 else 0), 2)
+
+        # Artwork thumbnail — shows song_icon.png via canvas Image instruction
+        MDBoxLayout:
+            id: mini_art_box
+            md_bg_color: [0.118, 0.082, 0.196, 1]
+            radius: [9]
+            size_hint: (None, None)
+            size: ("44dp", "44dp")
+            pos_hint: {"center_y": 0.5}
+            clip_children: True
+
+            MDIcon:
+                icon: "music-circle"
+                font_size: "20sp"
+                theme_text_color: "Custom"
+                text_color: [0.545, 0.361, 0.965, 0.8]
+                halign: "center"
+                valign: "middle"
+
+        # Track info
+        MDBoxLayout:
+            orientation: 'vertical'
+            pos_hint: {"center_y": 0.5}
+            spacing: "2dp"
+            size_hint_x: 1
+
+            MDLabel:
+                text: app.current_title
+                bold: True
+                font_style: "Body2"
+                theme_text_color: "Custom"
+                text_color: [1, 1, 1, 1]
+                shorten: True
+                shorten_from: 'right'
+                size_hint_y: None
+                height: "22dp"
+
+            MDLabel:
+                text: app.current_artist
+                font_style: "Caption"
+                theme_text_color: "Custom"
+                text_color: [0.702, 0.702, 0.702, 1]
+                shorten: True
+                shorten_from: 'right'
+                size_hint_y: None
+                height: "18dp"
+
+        MDIconButton:
+            icon: "pause-circle" if app.is_playing else "play-circle"
+            icon_size: "32sp"
+            theme_icon_color: "Custom"
+            icon_color: [0.545, 0.361, 0.965, 1]
+            size_hint: (None, None)
+            size: ("44dp", "44dp")
+            pos_hint: {"center_y": 0.5}
+            on_release: app.toggle_playback()
+
+        MDIconButton:
+            icon: "skip-next"
+            icon_size: "22sp"
+            theme_icon_color: "Custom"
+            icon_color: [0.702, 0.702, 0.702, 1]
+            size_hint: (None, None)
+            size: ("36dp", "36dp")
+            pos_hint: {"center_y": 0.5}
+            on_release: app.play_adjacent(1)
